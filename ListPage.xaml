@@ -10,9 +10,6 @@
                 Text="{Binding Description}"
                 MaxLength="250"
                 HeightRequest="100" />
-        <Entry Placeholder="Enter the budget (lei)"
-               Keyboard="Numeric"
-               Text="{Binding Budget}" />
         <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
             <Button Text="Save"
                     Clicked="OnSaveButtonClicked" />
@@ -22,5 +19,4 @@
         </Grid>
     </VerticalStackLayout>
 </ContentPage>
-    
     
