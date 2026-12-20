@@ -24,15 +24,37 @@ public partial class ListEntryPage : ContentPage
             return;
         }
 
+        await LoadListsAsync();
+    }
+
+    // text gol → toate listele; altfel → cautarea pe server
+    async Task LoadListsAsync()
+    {
         try
         {
-            collectionView.ItemsSource = await service.GetShopListsAsync();
+            string text = searchBar.Text?.Trim() ?? string.Empty;
+
+            collectionView.ItemsSource = string.IsNullOrEmpty(text)
+                ? await service.GetShopListsAsync()
+                : await service.SearchShopListsAsync(text);
         }
         catch (Exception ex)
         {
             await DisplayAlertAsync("Eroare",
                 $"Listele nu au putut fi încărcate: {ex.Message}", "OK");
         }
+    }
+
+    // tragere in jos → reincarcam listele de pe server
+    async void OnRefreshing(object? sender, EventArgs e)
+    {
+        await LoadListsAsync();
+        refreshView.IsRefreshing = false;
+    }
+
+    async void OnSearchTextChanged(object? sender, TextChangedEventArgs e)
+    {
+        await LoadListsAsync();
     }
 
     async void OnShopListAddedClicked(object? sender, EventArgs e)
@@ -56,3 +78,5 @@ public partial class ListEntryPage : ContentPage
         });
     }
 }
+
+

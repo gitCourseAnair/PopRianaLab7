@@ -1,4 +1,5 @@
-﻿using System.Net.Http.Json;
+﻿using System.Net;
+using System.Net.Http.Json;
 using PopRianaLab7.Models;
 
 namespace PopRianaLab7.Data;
@@ -18,12 +19,26 @@ public class RestShopListService : IShopListService
         return await client.GetFromJsonAsync<List<ShopList>>("api/shoplists") ?? [];
     }
 
+    // GET api/shoplists/search?text=... → listele a caror descriere contine textul
+    public async Task<List<ShopList>> SearchShopListsAsync(string text)
+    {
+        return await client.GetFromJsonAsync<List<ShopList>>(
+            $"api/shoplists/search?text={Uri.EscapeDataString(text)}") ?? [];
+    }
+
     // lista noua (ID = 0) → POST; lista existenta → PUT
     public async Task SaveShopListAsync(ShopList slist)
     {
         HttpResponseMessage response = slist.ID == 0
             ? await client.PostAsJsonAsync("api/shoplists", slist)
             : await client.PutAsJsonAsync($"api/shoplists/{slist.ID}", slist);
+
+        // 409 Conflict → exista deja o lista cu aceeasi descriere
+        if (response.StatusCode == HttpStatusCode.Conflict)
+        {
+            string message = await response.Content.ReadAsStringAsync();
+            throw new HttpRequestException(message);
+        }
 
         response.EnsureSuccessStatusCode();
     }
@@ -37,3 +52,4 @@ public class RestShopListService : IShopListService
         response.EnsureSuccessStatusCode();
     }
 }
+
